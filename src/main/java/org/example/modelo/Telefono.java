@@ -4,8 +4,7 @@ public class Telefono {
     private String tipo;
     private String numero;
 
-    public Telefono() {
-    }
+    public Telefono() {}
 
     public Telefono(String tipo, String numero) {
         this.tipo = tipo;

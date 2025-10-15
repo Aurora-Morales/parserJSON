@@ -4,6 +4,12 @@ import org.example.Main;
 import org.example.modelo.Direccion;
 import org.example.modelo.Empleado;
 import org.example.modelo.Telefono;
+
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,6 +17,7 @@ public class ParserJSON {
     JsonReader reader = Json.createReader(Main.class.getResourceAsStream("/nuevo.json"));
     JsonStructure structure;
     int empleados;
+
     public ParserJSON() {
         structure = reader.read();
         empleados = obtenerEmpleados().size();
@@ -100,15 +107,41 @@ public class ParserJSON {
             System.out.println("Direccion: " + direccion.getString("streetAddress"));
             System.out.println("Ciudad: " + direccion.getString("city"));
             System.out.println("Estado: " + direccion.getString("state"));
-            System.out.println("Cp: " + direccion.getInt("postalCode"));
+            System.out.println("CodigoPostal: " + direccion.getInt("postalCode"));
             JsonArray  telefonos = persona.getJsonArray("phoneNumbers");
             for (JsonValue jsonTelefono : telefonos) {
                 JsonObject telefono = jsonTelefono.asJsonObject();
-                System.out.println("Tipo " + telefono.getString("type"));
+                System.out.println("Tipo: " + telefono.getString("type"));
                 System.out.println("Numero: " + telefono.getString("number"));
             }
             i++;
             System.out.println("----------------------------------");
         }
     }
+
+    public void guardarCambios() {
+        try {
+            // Crear el escritor en memoria
+            StringWriter stWriter = new StringWriter();
+            JsonWriter jsonWriter = Json.createWriter(stWriter);
+            jsonWriter.write(structure);
+            jsonWriter.close();
+
+            // Convertir a String
+            String jsonData = stWriter.toString();
+            System.out.println("📄Contenido actualizado del JSON:\n" + jsonData);
+
+            // Obtener ruta relativa al proyecto
+            Path path = Paths.get("src/main/resources/nuevo.json");
+
+            // Guardar archivo
+            Files.write(path, jsonData.getBytes(StandardCharsets.UTF_8));
+
+            System.out.println("Archivo JSON actualizado correctamente en: " + path);
+        } catch (Exception e) {
+            System.out.println("Error al guardar el archivo JSON: " + e.getMessage());
+        }
+    }
+
+
 }
